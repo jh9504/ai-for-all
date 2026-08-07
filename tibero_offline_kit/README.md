@@ -93,7 +93,25 @@ chmod +x scripts/*.sh
 
 # 4) zip 생성 (.env 는 자동 제외)
 ./scripts/04_make_zip.sh
+#    메일/USB 용량 제한이 있으면 2개로 분할:
+#    SPLIT_MB=25 ./scripts/04_make_zip.sh
 ```
+
+### zip 이 2개로 분할된 경우
+
+`_1_core.zip` 은 코드 + 핵심 휠, `_2_wheels.zip` 은 덩치 큰 휠(numpy/pandas)입니다.
+**두 파일을 같은 상위 디렉터리에서 풀어야** `wheelhouse/` 로 합쳐집니다.
+
+```bash
+mkdir -p ~/work && cd ~/work
+unzip tibero_offline_kit_YYYYMMDD_1_core.zip     # tibero_offline_kit/ 생성
+unzip -o tibero_offline_kit_YYYYMMDD_2_wheels.zip # 같은 자리에서 병합
+ls tibero_offline_kit/wheelhouse/*.whl | wc -l    # 26 이면 정상
+```
+
+`_2_wheels.zip` 을 못 가져갔어도 **`_1_core.zip` 만으로 DB 조회는 전부 동작합니다.**
+`requirements.txt`(JDBC/ODBC 접속에 필요한 전부)가 1번에 들어 있고,
+pandas·openpyxl 같은 선택 패키지만 2번에 있습니다.
 
 `01` 실행 후 생기는 `requirements.lock.txt` 가 **실제 반입된 버전 목록**입니다.
 보안심사 자료로 쓰기 좋습니다. 파일 해시는 `04` 가 출력합니다.
