@@ -1,0 +1,16 @@
+; unixODBC 드라이버 등록 파일 샘플
+;
+; 설치 위치 확인:  odbcinst -j     (보통 /etc/odbcinst.ini)
+; 등록:            sudo odbcinst -i -d -f conf/odbcinst.ini.sample
+; 확인:            odbcinst -q -d
+;
+; Driver 경로는 실제 Tibero 클라이언트 설치 경로로 바꾸세요.
+;   Tibero 6: $TB_HOME/client/lib/libtbodbc.so
+;   Tibero 7: $TB_HOME/client/lib/libtbodbc.so
+
+[Tibero]
+Description = Tibero ODBC Driver
+Driver      = /home/tibero/tibero7/client/lib/libtbodbc.so
+Setup       = /home/tibero/tibero7/client/lib/libtbodbc.so
+FileUsage   = 1
+Threading   = 2

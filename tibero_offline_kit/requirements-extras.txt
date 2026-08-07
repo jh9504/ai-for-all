@@ -1,0 +1,7 @@
+# 조회 결과 가공/리포팅용 (선택). 필요 없으면 빼고 반입해도 됩니다.
+-r requirements.txt
+
+pandas>=2.3.2
+openpyxl>=3.1.5
+tabulate>=0.10.0
+rich>=15.0.0

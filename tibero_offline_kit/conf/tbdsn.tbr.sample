@@ -1,0 +1,21 @@
+# Tibero 클라이언트 접속 정보 파일 샘플 ($TB_HOME/client/config/tbdsn.tbr)
+#
+# ODBC/CLI(tbsql) 경로를 쓸 때 필요합니다. JDBC 만 쓰면 이 파일은 필요 없습니다.
+#
+# 설정 후:
+#   export TB_HOME=/home/tibero/tibero7
+#   export TB_SID=TIBERO_PROD
+#   export LD_LIBRARY_PATH=$TB_HOME/client/lib:$LD_LIBRARY_PATH
+#   export PATH=$TB_HOME/client/bin:$PATH
+#   tbsql <계정>/<비밀번호>@TIBERO_PROD
+#
+# CHARSET 은 DB 생성 시 캐릭터셋과 반드시 일치해야 합니다.
+# 한글이 깨지면 MSWIN949 <-> UTF8 을 먼저 의심하세요.
+# (.env 의 TIBERO_ODBC_ENCODING 도 여기에 맞춰 cp949 / utf-8 로 설정)
+
+TIBERO_PROD=(
+    (INSTANCE=(HOST=10.0.0.1)
+              (PORT=4030)
+              (DB_NAME=tibero)
+    )
+)

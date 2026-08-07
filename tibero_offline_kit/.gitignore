@@ -1,0 +1,21 @@
+# 실제 접속 정보 — 절대 커밋 금지
+.env
+
+# 반입용 산출물 (용량이 커서 git 에 넣지 않습니다. zip 에는 포함됩니다)
+wheelhouse/
+debs/
+runtime/
+wheelhouse.manifest.txt
+requirements.lock.txt
+
+# 상용 드라이버 — 사내에서 직접 복사
+drivers/*.jar
+drivers/*.so
+
+# 실행 산출물
+out/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/

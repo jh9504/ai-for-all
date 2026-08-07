@@ -1,0 +1,17 @@
+; DSN 정의 샘플 (선택 — .env 에서 DRIVER 방식으로 직접 붙어도 됩니다)
+;
+; 사용자별 등록:  cp conf/odbc.ini.sample ~/.odbc.ini
+; 시스템 등록:    sudo odbcinst -i -s -l -f conf/odbc.ini.sample
+; 확인:           odbcinst -q -s
+; 접속 테스트:    isql -v TIBERO_PROD <계정> <비밀번호>
+;
+; 여기에 비밀번호를 적지 말고 .env 의 TIBERO_PASSWORD 로 넘기세요.
+
+[TIBERO_PROD]
+Description = Tibero production
+Driver      = Tibero
+Server      = 10.0.0.1
+Port        = 4030
+DB          = tibero
+User        =
+Password    =

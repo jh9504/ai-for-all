@@ -1,0 +1,11 @@
+# 필수 런타임 (Python 3.13 / linux x86_64)
+#
+# JDBC 경로만 쓸 경우: JPype1 + JayDeBeApi + Tibero JDBC jar + JRE
+# ODBC 경로만 쓸 경우: pyodbc + unixODBC + Tibero ODBC 드라이버(libtbodbc.so)
+# 둘 다 넣어두고 .env 의 TIBERO_DRIVER 로 선택합니다.
+
+JPype1>=1.6.0
+JayDeBeApi>=1.2.3
+pyodbc>=5.3.0
+python-dotenv>=1.2.2
+PyYAML>=6.0.3
