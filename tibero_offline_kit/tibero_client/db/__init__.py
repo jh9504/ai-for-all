@@ -10,7 +10,7 @@ __all__ = ["BaseTiberoClient", "Row", "make_client", "TiberoConnectionPool"]
 
 
 def make_client(config: TiberoConfig | None = None) -> BaseTiberoClient:
-    """`.env` 의 TIBERO_DRIVER 값에 따라 JDBC/ODBC 클라이언트를 생성.
+    """`.env` 의 TIBERO_DRIVER 값에 따라 클라이언트를 생성.
 
     드라이버 모듈은 지연 import 합니다. JDBC 만 쓰는 환경에 pyodbc 가 없어도,
     반대로 ODBC 만 쓰는 환경에 JPype 가 없어도 동작하게 하기 위함입니다.
@@ -27,7 +27,12 @@ def make_client(config: TiberoConfig | None = None) -> BaseTiberoClient:
 
         return OdbcTiberoClient(cfg)
 
-    raise ConfigError(f"알 수 없는 TIBERO_DRIVER: {cfg.driver!r} (jdbc | odbc)")
+    if cfg.driver == "pytibero":
+        from .pytibero_driver import PyTiberoClient
+
+        return PyTiberoClient(cfg)
+
+    raise ConfigError(f"알 수 없는 TIBERO_DRIVER: {cfg.driver!r} (jdbc | odbc | pytibero)")
 
 
 def __getattr__(name: str) -> object:

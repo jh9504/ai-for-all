@@ -26,6 +26,20 @@ def _import_pyodbc() -> Any:
     return pyodbc
 
 
+def configure_pyodbc_encoding(conn: Any, encoding: str) -> None:
+    """DB 캐릭터셋에 맞춰 한글 인코딩을 지정.
+
+    Tibero 가 MSWIN949/EUC-KR 로 만들어진 경우 이 설정이 없으면 한글이 깨집니다.
+    pytibero 경로에서도 같은 처리가 필요해 공유합니다(setdecoding/setencoding 을
+    그대로 위임하는 API 를 pytibero 가 제공).
+    """
+    pyodbc = _import_pyodbc()
+    conn.setdecoding(pyodbc.SQL_CHAR, encoding=encoding)
+    conn.setdecoding(pyodbc.SQL_WCHAR, encoding="utf-16le" if encoding == "cp949" else encoding)
+    conn.setencoding(encoding=encoding)
+    log.debug("ODBC 인코딩 설정: %s", encoding)
+
+
 class OdbcTiberoClient(BaseTiberoClient):
     def _connect(self) -> Any:
         pyodbc = _import_pyodbc()
@@ -45,20 +59,9 @@ class OdbcTiberoClient(BaseTiberoClient):
                 f"  점검: odbcinst -j / odbcinst -q -d / echo $LD_LIBRARY_PATH"
             ) from exc
 
-        self._configure_encoding(pyodbc, conn)
+        configure_pyodbc_encoding(conn, self.config.odbc_encoding)
         conn.timeout = self.config.query_timeout
         return conn
-
-    def _configure_encoding(self, pyodbc: Any, conn: Any) -> None:
-        """DB 캐릭터셋에 맞춰 한글 인코딩을 지정.
-
-        Tibero 가 MSWIN949/EUC-KR 로 만들어진 경우 이 설정이 없으면 한글이 깨집니다.
-        """
-        encoding = self.config.odbc_encoding
-        conn.setdecoding(pyodbc.SQL_CHAR, encoding=encoding)
-        conn.setdecoding(pyodbc.SQL_WCHAR, encoding="utf-16le" if encoding == "cp949" else encoding)
-        conn.setencoding(encoding=encoding)
-        log.debug("ODBC 인코딩 설정: %s", encoding)
 
     def _normalize(self, value: Any) -> Any:
         if isinstance(value, bytearray):

@@ -5,7 +5,7 @@
 
 - 대상 파이썬: **3.13** (cp313 휠)
 - 대상 서버: **`<IP>:4030`**
-- 접속 방식: **JDBC**(권장) 또는 **ODBC** — `.env` 한 줄로 전환
+- 접속 방식: **JDBC** / **ODBC** / **pytibero** — `.env` 한 줄로 전환
 
 인터넷이 되는 곳에서 이 디렉터리째 zip 으로 말아서 반입한 뒤,
 폐쇄망에서 스크립트 하나로 오프라인 설치합니다.
@@ -38,6 +38,7 @@ jar 는 상용 파일이라 여기 포함할 수 없고, 사내 Tibero 서버에
 | `JPype1` | 파이썬 ↔ JVM 브리지 | JDBC 쓰면 필수 |
 | `JayDeBeApi` | JDBC 를 DB-API 2.0 으로 감쌈 | JDBC 쓰면 필수 |
 | `pyodbc` | ODBC 드라이버 매니저 바인딩 | ODBC 쓰면 필수 |
+| `pytibero` | 비공식 Tibero DB-API 2.0 래퍼 (pyodbc/tbcli 백엔드) | pytibero 쓰면 필수 |
 | `python-dotenv` | `.env` 로 접속정보 분리 | 필수 |
 | `PyYAML` | 설정 파일 파싱 | 필수 |
 | `pandas` | 조회 결과 분석 | 선택 |
@@ -45,8 +46,12 @@ jar 는 상용 파일이라 여기 포함할 수 없고, 사내 Tibero 서버에
 | `tabulate`, `rich` | 콘솔 출력 | 선택 |
 | `pytest`, `pytest-mock` | DB 없이 로직 테스트 | 선택 |
 
-> **Tibero 전용 파이썬 드라이버(pip)는 없습니다.** PyPI 에 공개된 Tibero 네이티브
-> 드라이버가 없어서, 사실상 JDBC 또는 ODBC 둘 중 하나를 씁니다.
+> **`pytibero` 에 대하여** — PyPI 에 `pytibero` 라는 **비공식(커뮤니티)** DB-API 2.0
+> 커넥터가 있습니다(Apache-2.0). 다만 이건 자체 프로토콜 구현이 아니라
+> **`pyodbc` 또는 Tibero 네이티브 `libtbcli.so` 위에 씌운 래퍼**입니다.
+> 즉 `pytibero` 를 쓰더라도 **Tibero ODBC 드라이버나 클라이언트 라이브러리는
+> 여전히 필요합니다.** 반입 준비물이 줄어들지는 않습니다.
+>
 > `cx_Oracle`/`oracledb` 는 Tibero 가 Oracle 호환 문법을 지원해도 **접속되지 않습니다**
 > (프로토콜이 다름). 시도하지 마세요.
 
@@ -106,7 +111,7 @@ chmod +x scripts/*.sh
 mkdir -p ~/work && cd ~/work
 unzip tibero_offline_kit_YYYYMMDD_1_core.zip     # tibero_offline_kit/ 생성
 unzip -o tibero_offline_kit_YYYYMMDD_2_wheels.zip # 같은 자리에서 병합
-ls tibero_offline_kit/wheelhouse/*.whl | wc -l    # 26 이면 정상
+ls tibero_offline_kit/wheelhouse/*.whl | wc -l    # 27 이면 정상
 ```
 
 `_2_wheels.zip` 을 못 가져갔어도 **`_1_core.zip` 만으로 DB 조회는 전부 동작합니다.**
@@ -201,20 +206,33 @@ pytest
 
 ---
 
-## 6. JDBC vs ODBC, 뭘 고를까
+## 6. 어느 경로를 고를까
 
-|  | JDBC | ODBC |
-|---|---|---|
-| 필요한 것 | JRE + jar 1개 | Tibero 클라이언트(TAC) + unixODBC |
-| 설치 난이도 | 낮음 | 중간 (`odbcinst.ini`, `tbdsn.tbr`, `LD_LIBRARY_PATH`) |
-| 메모리 | JVM 만큼 더 씀 (수백 MB) | 가벼움 |
-| 기동 속도 | JVM 기동 오버헤드 있음 | 빠름 |
-| 멀티스레드 | 스레드마다 JVM attach 필요 | 신경 쓸 것 없음 |
+|  | `jdbc` | `odbc` | `pytibero` |
+|---|---|---|---|
+| 반입 준비물 | JRE + jar 1개 | Tibero 클라이언트 + unixODBC | pytibero + **백엔드 준비물 동일** |
+| 백엔드 | JayDeBeApi → JDBC | pyodbc → unixODBC | pyodbc **또는** 네이티브 tbcli |
+| 설치 난이도 | 낮음 | 중간 (`odbcinst.ini`, `LD_LIBRARY_PATH`) | 중간 (백엔드에 종속) |
+| 메모리 | JVM 만큼 더 씀 (수백 MB) | 가벼움 | 가벼움 |
+| 기동 속도 | JVM 기동 오버헤드 | 빠름 | 빠름 |
+| 멀티스레드 | 스레드마다 JVM attach 필요 | 신경 쓸 것 없음 | 신경 쓸 것 없음 |
+| 지원 | JayDeBeApi/JPype (성숙) | pyodbc (성숙) | 비공식 커뮤니티, 0.2.0 |
 
-**폐쇄망 첫 구축이면 JDBC 를 권합니다.** 반입할 파일이 적고 실패 지점이 적습니다.
-배치가 자주 뜨고 기동 시간이 중요하면 ODBC 로 가세요.
+세 경로 모두 `paramstyle` 이 qmark(`?`)라 **조회 코드는 완전히 동일**합니다.
+`.env` 의 `TIBERO_DRIVER` 한 줄만 바꾸면 됩니다.
 
-`.env` 의 `TIBERO_DRIVER=jdbc|odbc` 만 바꾸면 애플리케이션 코드는 그대로입니다.
+**고르는 기준**
+
+- 이미 폐쇄망에 `pytibero` + `pyodbc` 가 깔려 있다 → `TIBERO_DRIVER=pytibero` 그대로 쓰세요.
+  단, ODBC 백엔드라면 `libtbodbc.so` 등록이 되어 있어야 합니다(`odbcinst -q -d` 로 확인).
+- 완전 신규 구축이고 반입을 최소화하고 싶다 → `jdbc`. jar 하나면 끝입니다.
+- Tibero 클라이언트가 이미 깔려 있고 JVM 메모리가 부담 → `odbc` 또는
+  `pytibero` + `TIBERO_PYTIBERO_BACKEND=tbcli` (unixODBC 등록 없이 `libtbcli.so` 직접 적재).
+
+> `pytibero` 는 TmaxSoft 공식 제품이 아닌 커뮤니티 프로젝트(0.2.0)입니다.
+> 은행 폐쇄망 반입 시 보안심사에서 공급망 항목으로 걸릴 수 있으니,
+> 이미 승인받아 설치된 상태인지 먼저 확인하세요. 대안이 필요하면 `jdbc` 경로가
+> 기능적으로 동일하게 동작합니다.
 
 ---
 
@@ -244,6 +262,7 @@ tibero_offline_kit/
 │       ├── base.py            # 공통 조회 로직 (dict 반환, 스트리밍)
 │       ├── jdbc.py            # JPype + JayDeBeApi
 │       ├── odbc.py            # pyodbc
+│       ├── pytibero_driver.py # pytibero (pyodbc/tbcli 백엔드)
 │       └── pool.py            # 커넥션 풀
 ├── examples/                  # 실행 가능한 예제 4종
 ├── tests/                     # DB 없이 도는 테스트

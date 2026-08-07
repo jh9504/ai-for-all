@@ -144,6 +144,66 @@ export LD_LIBRARY_PATH=$TB_HOME/client/lib:$LD_LIBRARY_PATH
 
 ---
 
+## pytibero 경로
+
+### `InterfaceError: pyodbc is required to use pytibero`
+
+`pytibero` 는 자체 프로토콜이 아니라 **pyodbc 위의 래퍼**입니다. pyodbc 와
+unixODBC, Tibero ODBC 드라이버가 모두 있어야 합니다.
+
+```bash
+pip install --no-index --find-links=./wheelhouse pyodbc
+odbcinst -q -d          # Tibero 드라이버가 목록에 있어야 함
+```
+
+ODBC 준비가 부담이면 네이티브 백엔드로 우회할 수 있습니다:
+
+```
+TIBERO_PYTIBERO_BACKEND=tbcli
+TIBERO_TBCLI_LIBRARY=/home/tibero/tibero7/client/lib/libtbcli.so
+```
+
+### `Data source name not found` (pytibero + pyodbc 백엔드)
+
+pytibero 의 드라이버 이름 기본값은 **`Tibero 7 ODBC Driver`** 인데,
+이 킷의 `conf/odbcinst.ini.sample` 은 섹션명이 `[Tibero]` 입니다. 둘을 맞추세요.
+
+```bash
+odbcinst -q -d          # 실제 등록된 이름 확인 (예: [Tibero])
+```
+
+```
+# .env — 위 출력과 정확히 일치시킵니다
+TIBERO_ODBC_DRIVER_NAME=Tibero
+```
+
+### `unsupported backend: ...`
+
+`TIBERO_PYTIBERO_BACKEND` 는 `pyodbc` 또는 `tbcli` 만 됩니다. `jdbc` 를 쓰려면
+백엔드가 아니라 `TIBERO_DRIVER=jdbc` 로 지정하세요.
+
+### tbcli 백엔드에서 libtbcli.so 적재 실패
+
+```bash
+ls -l $TB_HOME/client/lib/libtbcli.so
+ldd $TB_HOME/client/lib/libtbcli.so | grep 'not found'
+export LD_LIBRARY_PATH=$TB_HOME/client/lib:$LD_LIBRARY_PATH
+```
+
+`libaio.so.1 not found` 이면 → `apt install libaio1` (또는 `libaio1t64`).
+
+### pytibero 백엔드에서 한글이 깨진다
+
+`tbcli` 백엔드에는 `setdecoding`/`setencoding` 이 없어 `TIBERO_ODBC_ENCODING`
+설정이 적용되지 않습니다(이 킷은 pyodbc 백엔드일 때만 적용합니다).
+tbcli 에서 한글이 깨지면 클라이언트 캐릭터셋 환경변수를 맞추세요.
+
+```bash
+export TB_NLS_LANG=MSWIN949     # 또는 UTF8 — DB 캐릭터셋과 동일하게
+```
+
+---
+
 ## 접속/조회
 
 ### 한글이 깨진다 (`???` 또는 모지바케)

@@ -64,7 +64,7 @@ else
   echo "  mkdir -p ~/work && cd ~/work"
   echo "  unzip ${PART1}      # tibero_offline_kit/ 생성"
   echo "  unzip -o ${PART2}   # 같은 자리에서 → wheelhouse/ 로 병합"
-  echo "  ls tibero_offline_kit/wheelhouse/*.whl | wc -l   # 26 이면 정상"
+  echo "  ls ${BASE}/wheelhouse/*.whl | wc -l   # $(ls "${BASE}"/wheelhouse/*.whl | wc -l) 이면 정상"
   echo "  cd tibero_offline_kit && ./scripts/05_install_offline.sh"
   echo
   echo "2번을 못 가져갔다면 1번만으로도 설치/조회가 됩니다:"

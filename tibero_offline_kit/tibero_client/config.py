@@ -12,7 +12,8 @@ from dotenv import load_dotenv
 
 from .errors import ConfigError
 
-DriverKind = Literal["jdbc", "odbc"]
+DriverKind = Literal["jdbc", "odbc", "pytibero"]
+PyTiberoBackend = Literal["pyodbc", "tbcli"]
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -46,10 +47,14 @@ class TiberoConfig:
     jdbc_class: str = "com.tmax.tibero.jdbc.TbDriver"
     jvm_args: tuple[str, ...] = ()
 
-    # ODBC
+    # ODBC (pytibero 의 pyodbc 백엔드도 같은 값을 씁니다)
     odbc_dsn: str = ""
     odbc_driver_name: str = "Tibero"
     odbc_encoding: str = "utf-8"
+
+    # pytibero
+    pytibero_backend: PyTiberoBackend = "pyodbc"
+    tbcli_library: Path | None = None
 
     # 동작 옵션
     pool_size: int = 4
@@ -78,8 +83,11 @@ class TiberoConfig:
 
     def masked(self) -> str:
         """로그에 찍어도 되는 형태."""
+        driver = self.driver
+        if driver == "pytibero":
+            driver = f"pytibero/{self.pytibero_backend}"
         return (
-            f"TiberoConfig(driver={self.driver}, host={self.host}, port={self.port}, "
+            f"TiberoConfig(driver={driver}, host={self.host}, port={self.port}, "
             f"db={self.dbname}, user={self.user}, password=***)"
         )
 
@@ -97,8 +105,26 @@ class TiberoConfig:
         if missing:
             raise ConfigError(f".env 에 다음 항목이 비어 있습니다: {', '.join(missing)}")
 
-        if self.driver not in ("jdbc", "odbc"):
-            raise ConfigError(f"TIBERO_DRIVER 는 jdbc 또는 odbc 여야 합니다 (현재: {self.driver})")
+        if self.driver not in ("jdbc", "odbc", "pytibero"):
+            raise ConfigError(
+                f"TIBERO_DRIVER 는 jdbc, odbc, pytibero 중 하나여야 합니다 (현재: {self.driver})"
+            )
+
+        if self.driver == "pytibero":
+            if self.pytibero_backend not in ("pyodbc", "tbcli"):
+                raise ConfigError(
+                    "TIBERO_PYTIBERO_BACKEND 는 pyodbc 또는 tbcli 여야 합니다 "
+                    f"(현재: {self.pytibero_backend})"
+                )
+            if (
+                self.pytibero_backend == "tbcli"
+                and self.tbcli_library is not None
+                and not self.tbcli_library.is_file()
+            ):
+                raise ConfigError(
+                    f"libtbcli.so 를 찾을 수 없습니다: {self.tbcli_library}\n"
+                    f"  → $TB_HOME/client/lib/libtbcli.so 경로를 확인하세요."
+                )
 
         if self.driver == "jdbc" and not self.jdbc_jar.is_file():
             raise ConfigError(
@@ -133,6 +159,8 @@ def load_config(env_file: str | os.PathLike[str] | None = None) -> TiberoConfig:
         odbc_dsn=_env("TIBERO_ODBC_DSN"),
         odbc_driver_name=_env("TIBERO_ODBC_DRIVER_NAME", "Tibero"),
         odbc_encoding=_env("TIBERO_ODBC_ENCODING", "utf-8"),
+        pytibero_backend=_env("TIBERO_PYTIBERO_BACKEND", "pyodbc").lower(),  # type: ignore[arg-type]
+        tbcli_library=Path(tbcli_raw) if (tbcli_raw := _env("TIBERO_TBCLI_LIBRARY")) else None,
         pool_size=_env_int("TIBERO_POOL_SIZE", 4),
         connect_timeout=_env_int("TIBERO_CONNECT_TIMEOUT", 10),
         query_timeout=_env_int("TIBERO_QUERY_TIMEOUT", 60),

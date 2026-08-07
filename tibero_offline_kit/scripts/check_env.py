@@ -46,7 +46,7 @@ def check_python() -> bool:
 def check_packages() -> bool:
     section("파이썬 패키지")
     required = ["jpype", "jaydebeapi", "dotenv", "yaml"]
-    optional = ["pyodbc", "pandas", "openpyxl", "tabulate", "rich", "pytest"]
+    optional = ["pyodbc", "pytibero", "pandas", "openpyxl", "tabulate", "rich", "pytest"]
 
     missing_required = []
     for name in required + optional:
@@ -150,6 +150,39 @@ def check_odbc() -> bool:
     return True
 
 
+def check_pytibero() -> bool:
+    """pytibero 경로 점검 (선택)."""
+    section("pytibero (선택 경로)")
+    if importlib.util.find_spec("pytibero") is None:
+        print(WARN + "pytibero 미설치 (JDBC/ODBC 만 쓸 거면 무시해도 됩니다)")
+        return True
+
+    try:
+        import pytibero
+
+        print(OK + f"pytibero {pytibero.__version__} (paramstyle={pytibero.paramstyle})")
+    except Exception as exc:  # noqa: BLE001
+        print(FAIL + f"pytibero import 실패: {exc}")
+        return False
+
+    backend = os.environ.get("TIBERO_PYTIBERO_BACKEND", "pyodbc").lower()
+    print(f"  백엔드 : {backend}")
+    if backend == "pyodbc":
+        has_pyodbc = importlib.util.find_spec("pyodbc") is not None
+        print((OK if has_pyodbc else FAIL) + "pyodbc (pytibero 의 pyodbc 백엔드가 요구)")
+        print("       → unixODBC + libtbodbc.so 등록도 함께 필요합니다.")
+        return has_pyodbc
+
+    library = os.environ.get("TIBERO_TBCLI_LIBRARY", "")
+    if library:
+        exists = Path(library).is_file()
+        print((OK if exists else FAIL) + f"libtbcli.so: {library}")
+        return exists
+    print(WARN + "TIBERO_TBCLI_LIBRARY 미지정 — pytibero 기본 탐색 경로에 의존합니다.")
+    print("       → 보통 $TB_HOME/client/lib/libtbcli.so")
+    return True
+
+
 def check_env_file() -> bool:
     section(".env 설정")
     env_path = ROOT / ".env"
@@ -209,6 +242,7 @@ def main() -> int:
         "Java": check_java(),
         "JDBC jar": check_jdbc_jar(),
         "ODBC": check_odbc(),
+        "pytibero": check_pytibero(),
         ".env": check_env_file(),
     }
     if args.connect:
