@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나의 미니홈피</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <!-- 상단: 방문자 수 + 홈피 제목 -->
+    <div class="top">
+      <div class="counter">
+        TODAY <b id="today">0</b> <span class="bar">|</span> TOTAL <b id="total">0</b>
+      </div>
+      <h1 id="hpTitle" class="hp-title" title="클릭해서 제목 수정">♡ 나의 작은 방에 놀러오세요 ♡</h1>
+      <div class="bgm">
+        <button id="bgmBtn" class="bgm-btn" aria-label="BGM 재생">▶</button>
+        <div class="bgm-info"><span class="bgm-note">♪</span> <span id="bgmTitle">오후 세시의 산책 (8bit)</span></div>
+      </div>
+    </div>
+
+    <div class="book">
+      <!-- 왼쪽 페이지: 프로필 -->
+      <aside class="page left">
+        <div class="inner">
+          <div class="mood">TODAY IS... <select id="moodSel"></select></div>
+          <div class="profile-photo" id="profilePhoto"></div>
+          <p class="intro" id="introText"></p>
+          <div class="nick"><b id="nickText"></b> <span class="gender" id="infoText"></span></div>
+          <div class="history">
+            <div class="label">HISTORY</div>
+            <ul id="historyList"></ul>
+          </div>
+          <div class="wave">
+            <select id="waveSel">
+              <option value="">♣ 일촌 파도타기</option>
+            </select>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 오른쪽 페이지: 메뉴 콘텐츠 -->
+      <main class="page right">
+        <div class="inner" id="content"></div>
+      </main>
+
+      <!-- 메뉴 탭 -->
+      <nav class="tabs" id="tabs">
+        <button data-tab="home" class="on">홈</button>
+        <button data-tab="profile">프로필</button>
+        <button data-tab="diary">다이어리</button>
+        <button data-tab="photo">사진첩</button>
+        <button data-tab="guest">방명록</button>
+      </nav>
+    </div>
+
+    <p class="foot">모든 기록은 이 브라우저(localStorage)에만 저장돼요. · <button id="resetBtn" class="link">초기화</button></p>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
