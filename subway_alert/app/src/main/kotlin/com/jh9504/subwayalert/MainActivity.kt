@@ -1,6 +1,7 @@
 package com.jh9504.subwayalert
 
 import android.app.AlertDialog
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -13,12 +14,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withResumed
 import kotlinx.coroutines.launch
 
-/** 권한과 API 키 상태, "지금 확인" 버튼. */
+/** 권한과 API 키 상태, "지금 확인" 버튼. 앱 아이콘으로 열면 버튼을 누르지 않아도 바로 확인한다. */
 class MainActivity : ComponentActivity() {
     private lateinit var checkButton: Button
     private var keyDialog: AlertDialog? = null
+    private var checking = false
 
     private val firstRequest =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { showStatus() }
@@ -42,8 +45,14 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null && !Permissions.allGranted(this)) {
             firstRequest.launch(Permissions.REQUESTED)
         }
+        if (savedInstanceState == null) checkIfAsked(intent)
         // 화면을 돌리거나 해서 다시 만들어져도 입력하던 키를 잃지 않는다.
         savedInstanceState?.getBundle(KEY_DIALOG)?.let { editKey().onRestoreInstanceState(it) }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        checkIfAsked(intent)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -61,15 +70,25 @@ class MainActivity : ComponentActivity() {
         showStatus()
     }
 
+    private fun checkIfAsked(intent: Intent) {
+        if (intent.getBooleanExtra(CHECK_NOW, false) && isReady()) check()
+    }
+
     private fun check() {
+        if (checking) return
+        checking = true
+        checkButton.isEnabled = false
+        checkButton.setText(R.string.checking)
         lifecycleScope.launch {
-            checkButton.isEnabled = false
-            checkButton.setText(R.string.checking)
-            SubwayCheck.start(this@MainActivity).join()
+            val text = withResumed { SubwayCheck.start(this@MainActivity) }.await()
+            checking = false
+            findViewById<TextView>(R.id.result).text = text
             checkButton.setText(R.string.check_now)
             showStatus()
         }
     }
+
+    private fun isReady() = Permissions.allGranted(this) && ApiKey.get(this).isNotEmpty()
 
     private fun editKey(): AlertDialog {
         val view = layoutInflater.inflate(R.layout.dialog_api_key, null)
@@ -102,16 +121,21 @@ class MainActivity : ComponentActivity() {
         findViewById<TextView>(R.id.key_status).setText(if (hasKey) R.string.key_ok else R.string.key_missing)
         findViewById<Button>(R.id.edit_key).setText(if (hasKey) R.string.key_change else R.string.key_enter)
 
-        val granted = Permissions.allGranted(this)
-        findViewById<Button>(R.id.grant).visibility = if (granted) View.GONE else View.VISIBLE
-        checkButton.isEnabled = granted && hasKey
+        findViewById<Button>(R.id.grant).visibility = if (Permissions.allGranted(this)) View.GONE else View.VISIBLE
+        checkButton.isEnabled = isReady() && !checking
     }
 
     private fun openSettings() = startActivity(
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
     )
 
-    private companion object {
-        const val KEY_DIALOG = "key_dialog"
+    companion object {
+        private const val KEY_DIALOG = "key_dialog"
+        private const val CHECK_NOW = "check_now"
+
+        fun intent(context: Context, checkNow: Boolean): Intent =
+            Intent(context, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                .putExtra(CHECK_NOW, checkNow)
     }
 }

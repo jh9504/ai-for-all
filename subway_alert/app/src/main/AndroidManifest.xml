@@ -14,22 +14,27 @@
 
         <activity
             android:name=".MainActivity"
+            android:exported="false"
+            android:launchMode="singleTop" />
+
+        <!--
+            앱 아이콘, 위젯, 타일이 띄우는 투명 화면. 화면에 보이는 동안에만 위치를 쓰므로 "항상 허용"이 필요 없다.
+            잠금을 풀지 않고도 쓸 수 있게 잠금화면 위에 뜬다.
+        -->
+        <activity
+            android:name=".CheckActivity"
+            android:excludeFromRecents="true"
             android:exported="true"
-            android:launchMode="singleTop">
+            android:launchMode="singleInstance"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.SubwayAlert.Transparent"
+            android:turnScreenOn="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <!-- 위젯과 타일이 띄우는 투명 화면. 화면에 보이는 동안에만 위치를 쓰므로 "항상 허용"이 필요 없다. -->
-        <activity
-            android:name=".CheckActivity"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:launchMode="singleInstance"
-            android:taskAffinity=""
-            android:theme="@style/Theme.SubwayAlert.Transparent" />
 
         <receiver
             android:name=".SubwayWidget"

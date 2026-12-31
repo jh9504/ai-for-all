@@ -7,10 +7,10 @@ import com.jh9504.subwayalert.core.ArrivalResponse
 import com.jh9504.subwayalert.core.ArrivalText
 import com.jh9504.subwayalert.core.Stations
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.time.Instant
@@ -21,13 +21,13 @@ object SubwayCheck {
 
     // 화면이 회전하거나 닫혀도 하던 확인은 끝까지 해서 알림을 남긴다.
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private var running: Job? = null
+    private var running: Deferred<String>? = null
 
-    /** 메인 스레드에서 부른다. 이미 확인 중이면 새로 시작하지 않고 그 작업을 돌려준다. */
-    fun start(context: Context): Job {
+    /** 알림에 띄운 문구를 돌려준다. 메인 스레드에서 부른다. 이미 확인 중이면 새로 시작하지 않고 그 작업을 돌려준다. */
+    fun start(context: Context): Deferred<String> {
         running?.takeIf { it.isActive }?.let { return it }
         val app = context.applicationContext
-        return scope.launch {
+        return scope.async {
             val text = try {
                 resolve(app)
             } catch (e: Exception) {
@@ -36,6 +36,7 @@ object SubwayCheck {
                 "조회 실패: 알 수 없는 오류 (${e.javaClass.simpleName})"
             }
             ArrivalNotification.show(app, text)
+            text
         }.also { running = it }
     }
 

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="brand">#1B5FAA</color>
+    <!-- 잠금화면에서 결과 카드 뒤를 어둡게 한다. -->
+    <color name="scrim">#99000000</color>
 </resources>
