@@ -42,7 +42,7 @@ object SubwayCheck {
     private suspend fun resolve(context: Context): String {
         val recent = RecentCall(context)
         if (recent.isTooSoon()) return recent.text ?: "방금 조회했어요. 잠시 뒤에 다시 눌러 주세요"
-        if (BuildConfig.SEOUL_API_KEY.isEmpty()) return "API 키가 없어요. local.properties에 SEOUL_API_KEY를 넣고 다시 설치해 주세요"
+        val key = ApiKey.get(context).ifEmpty { return "API 키가 없어요. 앱을 열어 입력해 주세요" }
 
         val location = Locator(context).locate() ?: return "위치를 찾지 못했어요"
         val station = withContext(Dispatchers.Default) {
@@ -52,7 +52,7 @@ object SubwayCheck {
 
         recent.markCalled()
         val text = try {
-            val response = withContext(Dispatchers.IO) { ArrivalApi(BuildConfig.SEOUL_API_KEY).fetch(station.apiName) }
+            val response = withContext(Dispatchers.IO) { ArrivalApi(key).fetch(station.apiName) }
             when (response) {
                 is ArrivalResponse.Ok -> ArrivalText.format(station.name, response.arrivals, Instant.now())
                 is ArrivalResponse.ApiError -> failure(station.name, "API 오류 (${response.code})")

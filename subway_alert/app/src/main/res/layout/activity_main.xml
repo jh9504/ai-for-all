@@ -33,6 +33,13 @@
             android:layout_marginTop="8dp"
             android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium" />
 
+        <TextView
+            android:id="@+id/key_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium" />
+
         <Button
             android:id="@+id/grant"
             android:layout_width="match_parent"
@@ -40,6 +47,13 @@
             android:layout_marginTop="16dp"
             android:minHeight="56dp"
             android:text="@string/grant" />
+
+        <Button
+            android:id="@+id/edit_key"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:minHeight="56dp" />
 
         <Button
             android:id="@+id/check_now"

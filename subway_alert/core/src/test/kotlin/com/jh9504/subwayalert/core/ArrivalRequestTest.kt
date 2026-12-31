@@ -14,4 +14,11 @@ class ArrivalRequestTest {
             assertEquals("/api/subway/KEY/json/realtimeStationArrival/0/30/$name", URI(url).path)
         }
     }
+
+    @Test
+    fun `잘못 입력한 키가 주소를 바꾸지 못한다`() =
+        assertEquals(
+            "http://swopenapi.seoul.go.kr/api/subway/a%2F..%3Fb/json/realtimeStationArrival/0/30/A",
+            ArrivalRequest.url("a/..?b", "A"),
+        )
 }

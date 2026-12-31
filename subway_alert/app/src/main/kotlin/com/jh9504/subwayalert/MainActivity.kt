@@ -1,11 +1,13 @@
 package com.jh9504.subwayalert
 
+import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
 import android.widget.Button
+import android.widget.EditText
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
@@ -13,7 +15,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 
-/** 권한 상태와 "지금 확인" 버튼. */
+/** 권한과 API 키 상태, "지금 확인" 버튼. */
 class MainActivity : ComponentActivity() {
     private lateinit var checkButton: Button
 
@@ -35,6 +37,7 @@ class MainActivity : ComponentActivity() {
         checkButton = findViewById(R.id.check_now)
         checkButton.setOnClickListener { check() }
         findViewById<Button>(R.id.grant).setOnClickListener { buttonRequest.launch(Permissions.REQUESTED) }
+        findViewById<Button>(R.id.edit_key).setOnClickListener { editKey() }
         if (savedInstanceState == null && !Permissions.allGranted(this)) {
             firstRequest.launch(Permissions.REQUESTED)
         }
@@ -55,6 +58,21 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun editKey() {
+        val view = layoutInflater.inflate(R.layout.dialog_api_key, null)
+        val input = view.findViewById<EditText>(R.id.api_key_input)
+        AlertDialog.Builder(this)
+            .setTitle(R.string.key_title)
+            .setView(view)
+            .setPositiveButton(R.string.save) { _, _ ->
+                // 비워 두고 저장하면 원래 키를 그대로 둔다.
+                if (input.text.isNotBlank()) ApiKey.save(this, input.text.toString())
+                showStatus()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
     private fun showStatus() {
         findViewById<TextView>(R.id.location_status).setText(
             when {
@@ -66,9 +84,13 @@ class MainActivity : ComponentActivity() {
         findViewById<TextView>(R.id.notification_status).setText(
             if (Permissions.notifications(this)) R.string.notification_ok else R.string.notification_missing
         )
-        val ready = Permissions.allGranted(this)
-        findViewById<Button>(R.id.grant).visibility = if (ready) View.GONE else View.VISIBLE
-        checkButton.isEnabled = ready
+        val hasKey = ApiKey.get(this).isNotEmpty()
+        findViewById<TextView>(R.id.key_status).setText(if (hasKey) R.string.key_ok else R.string.key_missing)
+        findViewById<Button>(R.id.edit_key).setText(if (hasKey) R.string.key_change else R.string.key_enter)
+
+        val granted = Permissions.allGranted(this)
+        findViewById<Button>(R.id.grant).visibility = if (granted) View.GONE else View.VISIBLE
+        checkButton.isEnabled = granted && hasKey
     }
 
     private fun openSettings() = startActivity(

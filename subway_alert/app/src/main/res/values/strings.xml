@@ -12,5 +12,13 @@
     <string name="location_missing">❌ 위치: 허용 안 됨</string>
     <string name="notification_ok">✅ 알림: 허용됨</string>
     <string name="notification_missing">❌ 알림: 허용 안 됨</string>
+    <string name="key_ok">✅ API 키: 저장됨</string>
+    <string name="key_missing">❌ API 키: 없음</string>
+    <string name="key_enter">API 키 입력하기</string>
+    <string name="key_change">API 키 바꾸기</string>
+    <string name="key_title">서울시 API 키</string>
+    <string name="key_hint">발급받은 키를 붙여 넣으세요</string>
+    <string name="save">저장</string>
+    <string name="cancel">취소</string>
     <string name="attribution">역 좌표: © OpenStreetMap contributors</string>
 </resources>
