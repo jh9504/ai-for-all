@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 /** 권한과 API 키 상태, "지금 확인" 버튼. */
 class MainActivity : ComponentActivity() {
     private lateinit var checkButton: Button
+    private var keyDialog: AlertDialog? = null
 
     private val firstRequest =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { showStatus() }
@@ -41,6 +42,18 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null && !Permissions.allGranted(this)) {
             firstRequest.launch(Permissions.REQUESTED)
         }
+        // 화면을 돌리거나 해서 다시 만들어져도 입력하던 키를 잃지 않는다.
+        savedInstanceState?.getBundle(KEY_DIALOG)?.let { editKey().onRestoreInstanceState(it) }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        keyDialog?.takeIf { it.isShowing }?.let { outState.putBundle(KEY_DIALOG, it.onSaveInstanceState()) }
+    }
+
+    override fun onDestroy() {
+        keyDialog?.dismiss()
+        super.onDestroy()
     }
 
     override fun onResume() {
@@ -58,10 +71,10 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun editKey() {
+    private fun editKey(): AlertDialog {
         val view = layoutInflater.inflate(R.layout.dialog_api_key, null)
         val input = view.findViewById<EditText>(R.id.api_key_input)
-        AlertDialog.Builder(this)
+        return AlertDialog.Builder(this)
             .setTitle(R.string.key_title)
             .setView(view)
             .setPositiveButton(R.string.save) { _, _ ->
@@ -71,6 +84,7 @@ class MainActivity : ComponentActivity() {
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
+            .also { keyDialog = it }
     }
 
     private fun showStatus() {
@@ -96,4 +110,8 @@ class MainActivity : ComponentActivity() {
     private fun openSettings() = startActivity(
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
     )
+
+    private companion object {
+        const val KEY_DIALOG = "key_dialog"
+    }
 }
