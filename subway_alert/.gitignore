@@ -1,0 +1,9 @@
+# API 키가 들어 있다. 절대 커밋하지 않는다.
+local.properties
+
+.gradle/
+.kotlin/
+build/
+.idea/
+*.iml
+*.apk
