@@ -8,6 +8,7 @@ import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
@@ -28,6 +29,7 @@ class MainActivity : ComponentActivity() {
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge() // 시스템 바의 배경과 아이콘 색을 버전에 상관없이 맞춘다.
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         checkButton = findViewById(R.id.check_now)
