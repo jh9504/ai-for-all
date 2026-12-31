@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>나의 미니홈피</title>
+  <meta name="claude:search" content="2000년대 감성의 레트로 개인 미니홈피. 방문자 수, 프로필, 클릭하면 캐릭터가 걸어다니는 미니룸, 달력 다이어리, 사진첩, 방명록과 일촌평, 8bit BGM이 있습니다. 하늘색 다이어리책 모양 틀에 오른쪽 세로 탭이 달린 귀여운 개인 홈페이지입니다." />
+  <link rel="artifact-thumbnail" href="thumb.jpg" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -55,10 +57,18 @@
       </nav>
     </div>
 
-    <p class="foot">모든 기록은 이 브라우저(localStorage)에만 저장돼요. · <button id="resetBtn" class="link">초기화</button></p>
+    <p class="foot"><span id="modeBadge"></span><span class="local-only"> · <button id="resetBtn" class="link">초기화</button></span></p>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="dlg" class="dlg" hidden>
+    <div class="dlg-box" role="dialog" aria-modal="true" aria-labelledby="dlgMsg">
+      <p id="dlgMsg"></p>
+      <input type="text" id="dlgInput" maxlength="40" hidden>
+      <div class="dlg-btns"><button class="btn" id="dlgCancel">취소</button><button class="btn primary" id="dlgOk">확인</button></div>
+    </div>
+  </div>
+  <script src="art.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

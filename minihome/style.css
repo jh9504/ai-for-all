@@ -188,3 +188,19 @@ textarea { resize: vertical; min-height: 60px; line-height: 1.5; }
   .album { grid-template-columns: repeat(2, 1fr); }
   .news { grid-template-columns: 1fr; }
 }
+
+/* 대화상자 */
+.dlg { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: grid; place-items: center; z-index: 20; }
+.dlg[hidden] { display: none; }
+.dlg-box { background: #fff; border: 3px solid var(--frame); border-radius: 10px; padding: 16px; width: min(320px, 90vw); }
+.dlg-box p { margin: 0 0 10px; line-height: 1.5; }
+.dlg-box input { margin-bottom: 10px; }
+.dlg-btns { display: flex; justify-content: flex-end; gap: 6px; }
+.dlg-btns .btn { padding: 6px 14px; }
+.ro-note { margin: 0; text-align: center; }
+.hp-title { cursor: default; }
+body.can-edit .hp-title { cursor: text; }
+.local-only { display: none; }
+body.local .local-only { display: inline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
